@@ -28,6 +28,7 @@ import com.nononsenseapps.feeder.localtranslation.BergamotModelManager
 import com.nononsenseapps.feeder.localtranslation.LocalTranslator
 import com.nononsenseapps.feeder.model.ArticleTranslation
 import com.nononsenseapps.feeder.model.BergamotRuntimeDownloadRequiredException
+import com.nononsenseapps.feeder.model.BergamotWebViewMemoryFailureException
 import com.nononsenseapps.feeder.model.FeedParserError
 import com.nononsenseapps.feeder.model.FullTextParser
 import com.nononsenseapps.feeder.model.FullTextTooLarge
@@ -250,6 +251,10 @@ class ArticleViewModel(
                 translationSourceLanguage = currentTranslation?.sourceLanguage ?: alreadyInPreferredLanguage?.sourceLanguage.orEmpty(),
                 systemTranslationSettingsMessage =
                     (translationState as? ArticleTranslationState.SystemSettingsRequired)
+                        ?.message
+                        .orEmpty(),
+                translationErrorMessage =
+                    (translationState as? ArticleTranslationState.Error)
                         ?.message
                         .orEmpty(),
                 showBergamotRuntimeDownloadPrompt = translationState is ArticleTranslationState.RuntimeDownloadRequired,
@@ -701,6 +706,13 @@ class ArticleViewModel(
                 showTranslatedContent.value = false
                 translatedArticleContent.value = LinearArticle(emptyList())
                 articleTranslationState.value = ArticleTranslationState.RuntimeDownloadRequired
+            } catch (e: BergamotWebViewMemoryFailureException) {
+                showTranslatedContent.value = false
+                translatedArticleContent.value = LinearArticle(emptyList())
+                articleTranslationState.value =
+                    ArticleTranslationState.Error(
+                        e.message ?: application.getString(R.string.bergamot_webview_32bit_memory_failure),
+                    )
             } catch (e: Exception) {
                 clearTranslatedContent()
                 toastMaker.makeToast(e.message ?: "Translation failed")
@@ -956,6 +968,7 @@ private data class ArticleState(
     override val translationModelDownloadProgress: BergamotModelDownloadProgress? = null,
     override val translationSourceLanguage: String = "",
     override val systemTranslationSettingsMessage: String = "",
+    override val translationErrorMessage: String = "",
     override val showBergamotRuntimeDownloadPrompt: Boolean = false,
     override val articleContent: LinearArticle = LinearArticle(emptyList()),
 ) : ArticleScreenViewState
@@ -993,6 +1006,7 @@ interface ArticleScreenViewState {
     val translationModelDownloadProgress: BergamotModelDownloadProgress?
     val translationSourceLanguage: String
     val systemTranslationSettingsMessage: String
+    val translationErrorMessage: String
     val showBergamotRuntimeDownloadPrompt: Boolean
     val articleContent: LinearArticle
 }
@@ -1019,6 +1033,10 @@ sealed interface ArticleTranslationState {
     ) : ArticleTranslationState
 
     data class SystemSettingsRequired(
+        val message: String,
+    ) : ArticleTranslationState
+
+    data class Error(
         val message: String,
     ) : ArticleTranslationState
 

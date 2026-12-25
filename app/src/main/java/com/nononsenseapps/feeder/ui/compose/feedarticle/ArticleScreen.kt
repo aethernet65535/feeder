@@ -753,6 +753,11 @@ fun ArticleContent(
             )
         }
 
+        if (viewState.translationErrorMessage.isNotBlank()) {
+            offsetCounter++
+            TranslationErrorSection(viewState.translationErrorMessage)
+        }
+
         if (viewState.openAiSummary !is OpenAISummaryState.Empty) {
             offsetCounter++
             SummarySection(viewState.openAiSummary)
@@ -845,6 +850,18 @@ private fun TranslationModelDownloadProgress(progress: BergamotModelDownloadProg
         TranslationProgressContent(
             progress = progress,
             modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun TranslationErrorSection(message: String) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = message,
+            modifier = Modifier.padding(16.dp),
         )
     }
 }

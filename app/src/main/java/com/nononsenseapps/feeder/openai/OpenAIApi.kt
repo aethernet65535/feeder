@@ -93,6 +93,7 @@ class OpenAIApi(
             None,
             DownloadBergamotRuntime,
             OpenSystemTranslationSettings,
+            BergamotWebViewMemoryFailure,
         }
     }
 

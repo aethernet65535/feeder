@@ -532,6 +532,7 @@ class TranslationManager(
                 val message = result.content.ifBlank { "Translation failed" }
                 when (result.action) {
                     ErrorAction.DownloadBergamotRuntime -> throw BergamotRuntimeDownloadRequiredException(message)
+                    ErrorAction.BergamotWebViewMemoryFailure -> throw BergamotWebViewMemoryFailureException(message)
                     ErrorAction.OpenSystemTranslationSettings -> throw SystemTranslationSettingsRequiredException(message)
                     ErrorAction.None -> throw IllegalStateException(message)
                 }
@@ -689,6 +690,10 @@ class SystemTranslationSettingsRequiredException(
 ) : IllegalStateException(message)
 
 class BergamotRuntimeDownloadRequiredException(
+    message: String,
+) : IllegalStateException(message)
+
+class BergamotWebViewMemoryFailureException(
     message: String,
 ) : IllegalStateException(message)
 

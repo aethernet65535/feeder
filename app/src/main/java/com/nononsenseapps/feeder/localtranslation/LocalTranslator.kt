@@ -395,16 +395,28 @@ class LocalTranslator(
                     )
             ) {
                 is BergamotWebTranslationResult.Success -> LocalTranslationResult.Success(result.values)
-                is BergamotWebTranslationResult.Error ->
-                    LocalTranslationResult.Error(
-                        result.message.toLocalTranslationError(R.string.bergamot_translation_failed),
-                    )
+                is BergamotWebTranslationResult.Error -> bergamotFailure(result.message)
             }
         } catch (e: Exception) {
-            LocalTranslationResult.Error(
-                e.message.orEmpty().toLocalTranslationError(R.string.bergamot_translation_failed),
+            bergamotFailure(e.message.orEmpty())
+        }
+    }
+
+    private fun bergamotFailure(message: String): LocalTranslationResult.Error {
+        if (message.looksLikeMemoryAllocationFailure() && currentWebViewUses32BitAbi()) {
+            logDebug(
+                LOG_TAG,
+                "Bergamot aborted in a 32-bit WebView: ${message.lineSequence().firstOrNull().orEmpty()}",
+            )
+            return LocalTranslationResult.Error(
+                message = application.getString(R.string.bergamot_webview_32bit_memory_failure),
+                action = ErrorAction.BergamotWebViewMemoryFailure,
             )
         }
+
+        return LocalTranslationResult.Error(
+            message.toLocalTranslationError(R.string.bergamot_translation_failed),
+        )
     }
 
     @RequiresApi(Build.VERSION_CODES.S)
